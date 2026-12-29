@@ -1,13 +1,14 @@
-# Status: v2.2 (24 Dec 2026). Deadline: 29 Dec 2026
-## Done
-Varial connection, disconnection, account display, Testnet warning; transaction flow module for all single-signer operations. Contract, CI workflow and rehearsal scripts are unchanged from v2.1.
-## Tested locally (mocked wallet and network)
-- `npm test`: 18 passed (6 wallet, 8 transaction, 4 form). `npm run build` with type check: compiled.
-- `npm audit`: 0 vulnerabilities. Varial SDK's semver 7.8.4 is overridden to 7.8.6.
-- Contract tests were not rerun (no contract change since v2.1: 17 passed).
+# Status: v2.3 (24 Dec 2026). Deadline: 29 Dec 2026
+## Changed in v2.3 (CI fix only)
+- Rust pin 1.91.0 -> 1.91.1 (`rust-toolchain.toml`, `Cargo.toml` rust-version, workflow). Stellar CLI 27.1.0 rejects 1.91.0; soroban-sdk 29.0.1 needs at least 1.91.0.
+- Workflow installs 1.91.1 with `wasm32v1-none`, checks the two pins match, and tests with `--locked`.
+- Contract source, tests, frontend code and rehearsal script unchanged.
+## Tested locally
+- `cargo test --locked` (packaged rustc 1.91.1): 17 passed, 0 failed.
+- `stellar contract build` on 1.91.1: completed, 15,433 bytes, 16 exports. Non-standard: core/alloc built from source (`RUSTC_BOOTSTRAP`), so this only shows the CLI accepts the version.
+- `npm test`: 18 passed. `npm run build`: compiled, type check passed. `npm audit`: 0 vulnerabilities.
 ## Not verified
-Real Varial extension in a browser; any Testnet call; standard WASM build; the CI workflow result.
-## Not complete: wallet-to-contract integration
-No contract is deployed. No page sends a transaction. Agreement pages still show sample data.
-## Next
-CI and rehearsal pass, set contract ID, wire create/accept/fund screens.
+- Standard WASM build and the fixed workflow (needs a GitHub run).
+- Testnet deployment or rehearsal. Real Varial extension in a browser.
+## Not complete
+Wallet-to-contract integration. No contract is deployed.

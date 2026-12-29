@@ -3,12 +3,19 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: "1.91.1" # must match contracts/escrow/rust-toolchain.toml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: bash scripts/install-cli.sh
-      - run: rustup show && cargo test && stellar contract build
+      - name: Install pinned Rust and WASM target
+        run: |
+          grep -qF "channel = \"$RUSTUP_TOOLCHAIN\"" contracts/escrow/rust-toolchain.toml
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32v1-none
+          rustc --version
+      - run: cargo test --locked && stellar contract build
         working-directory: contracts/escrow
       - run: npm run setup && npm test && npm run build && npm audit --prefix frontend
       - uses: actions/upload-artifact@v4

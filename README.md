@@ -1,11 +1,11 @@
-# TrustPay v2.2
+# TrustPay v2.3
 Escrow on Stellar Testnet. **The contract is written and tested locally. It is not deployed. The website can connect to Varial but sends no escrow transactions.**
 
 ## Website
 Node.js 22, then `npm run setup`, `npm run dev`, open http://localhost:3000. Checks: `npm test`, `npm run build`, `npm audit --prefix frontend`.
 
 ## Contract
-Versions: Rust 1.91.0 with target `wasm32v1-none` (pinned in `contracts/escrow/rust-toolchain.toml`, installed by rustup), Stellar CLI 27.1.0, soroban-sdk 29.0.1.
+Versions: Rust 1.91.1 (not 1.91.0, which the Stellar CLI rejects) with target `wasm32v1-none` (pinned in `contracts/escrow/rust-toolchain.toml`, installed by rustup), Stellar CLI 27.1.0, soroban-sdk 29.0.1.
 
     cd contracts/escrow
     cargo test

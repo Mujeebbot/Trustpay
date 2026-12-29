@@ -1,4 +1,4 @@
-import { BASE_FEE, Contract, Networks, TransactionBuilder, contract, rpc, xdr, type Transaction } from "@stellar/stellar-sdk";
+import { BASE_FEE, Contract, Networks, TransactionBuilder, contract, rpc, scValToNative, xdr, type Transaction } from "@stellar/stellar-sdk";
 import * as varial from "@stellar/varial-sdk";
 import { ESCROW_SPEC } from "./escrow-spec";
 import { isTestnet } from "./wallet";
@@ -6,7 +6,7 @@ import { isTestnet } from "./wallet";
 /** `settle` is left out: it needs two signers and a separate flow. */
 export type Op = "create" | "accept" | "cancel" | "fund" | "submit" | "approve" | "claim_inactive" | "claim_missed" | "dispute" | "resolve" | "extend";
 export type Outcome =
-  | { status: "confirmed"; hash: string }
+  | { status: "confirmed"; hash: string; value?: unknown }
   | { status: "rejected" | "failed"; message: string; hash?: string }
   | { status: "unknown"; message: string; hash: string };
 export type Stage = "preparing" | "signing" | "confirming";
@@ -26,6 +26,13 @@ export const encodeArgs = (op: Op, args: Record<string, unknown>) =>
   new contract.Spec(Buffer.from(ESCROW_SPEC, "base64") as never).funcArgsToScVals(op, args);
 
 const text = (e: unknown) => (e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e));
+const CONTRACT_ERRORS = ["The contract rejected these values.", "Agreement or item not found.", "This action is not allowed in the current state.",
+  "It is too early for this action.", "The deadline or time window has passed.", "This account is not allowed to do that."];
+export const explain = (message: string) => {
+  const code = /Error\(Contract, #(\d+)\)/.exec(message);
+  if (code) return CONTRACT_ERRORS[Number(code[1]) - 1] ?? message.slice(0, 200);
+  return message.slice(0, 200);
+};
 const hex = (t: { hash(): Uint8Array }) => Buffer.from(t.hash()).toString("hex");
 const sourceOnly = () => xdr.SorobanCredentials.sorobanCredentialsSourceAccount().toXDR("base64");
 
@@ -60,7 +67,7 @@ export async function invoke(op: Op, args: Record<string, unknown>, address: str
     signed = TransactionBuilder.fromXDR(res.signedTxXdr, Networks.TESTNET) as Transaction;
     hash = hex(signed);
     if (hash !== hex(ready)) return fail("The signed transaction differs from the prepared one. Nothing was sent.");
-  } catch (e) { return fail(text(e)); }
+  } catch (e) { return fail(explain(text(e))); }
 
   // From here the network may have the transaction, so an error is "unknown", not "failed".
   const unknown: Outcome = { status: "unknown", hash, message: "Not confirmed yet. Check this hash before trying again." };
@@ -69,7 +76,11 @@ export async function invoke(op: Op, args: Record<string, unknown>, address: str
     const sent = await deps.server.sendTransaction(signed);
     if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") return { status: "failed", hash, message: "The network did not accept it." };
     const done = await deps.server.pollTransaction(hash, { attempts: 30 });
-    if (done.status === "SUCCESS") return { status: "confirmed", hash };
+    if (done.status === "SUCCESS") {
+      let value: unknown;
+      try { const v = (done as { returnValue?: xdr.ScVal }).returnValue; if (v) value = scValToNative(v); } catch { /* confirmed; value unreadable */ }
+      return { status: "confirmed", hash, value };
+    }
     return done.status === "FAILED" ? { status: "failed", hash, message: "The contract call failed on Testnet." } : unknown;
   } catch { return unknown; }
 }

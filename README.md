@@ -1,5 +1,18 @@
-# TrustPay v2.4
-Escrow on Stellar Testnet. **The contract is written and tested locally. It is not deployed. The website can connect to Varial but sends no escrow transactions.**
+# TrustPay v2.5
+Escrow on Stellar Testnet. The website can **create, accept and fund** agreements. Delivery, approval, refunds and disputes are not on the website yet. Use test XLM only.
+
+Contract: `CDZGPHV5ZNZTEQNKM3R4S375TG3DAOU7JXB6Y5NNLJ7SUEBB6OKMNQQA`
+XLM token: `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
+
+## First real test (desktop browser with Varial)
+1. In Varial, on Testnet, make three accounts (client, freelancer, resolver). Fund client and freelancer with test XLM.
+2. `npm run setup`, then `npm run dev`, open http://localhost:3000.
+3. As client: connect, "Create agreement", enter the other two addresses, a description, 10 XLM and a future date. Approve in Varial. Note the ID and hash, copy the share link.
+4. Switch to the freelancer account, open the link, press "Accept agreement".
+5. Switch back to client, open the link, press "Deposit".
+6. Open each transaction link and confirm it succeeded.
+
+`npm run setup` creates `frontend/.env.local` from `frontend/.env.example`. If you already have one, check its values. On Vercel, set both `NEXT_PUBLIC_` variables before building.
 
 ## Website
 Node.js 22, then `npm run setup`, `npm run dev`, open http://localhost:3000. Checks: `npm test`, `npm run build`, `npm audit --prefix frontend`.
@@ -31,14 +44,6 @@ create, accept, fund, submit, approve, dispute, resolve (release), settle, claim
 Not run by the script: cancel; resolve with refund; claim_inactive success (needs 7 real days); backup resolution (needs 30 real days). These are tested locally only.
 To try them by hand, use `stellar contract invoke --id CID --source-account SIGNER --network testnet --`, then:
 `cancel --id 1 --caller ADDR`, `claim_inactive --id 1 --index 0`, `resolve --id 1 --index 0 --caller ADDR --release false`. Check each with `get --id 1`.
-
-## Wallet check (desktop browser)
-1. Install Varial from https://varialwallet.com and switch it to Testnet.
-2. Run the website, press "Connect wallet" and approve. You should see a shortened address and "Testnet".
-3. Switch Varial to another network: a red warning should appear. Switch back.
-4. Press "Disconnect", then reload: you should stay disconnected.
-
-After a verified rehearsal, put `NEXT_PUBLIC_CONTRACT_ID` in `frontend/.env.local` (or Vercel settings).
 
 ## Website hosting
 Vercel, Root Directory `frontend`.

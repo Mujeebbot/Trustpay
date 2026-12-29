@@ -1,17 +1,20 @@
-# Status: v2.4 (24 Dec 2026). Deadline: 29 Dec 2026
-## Changed
-- `scripts/testnet-rehearsal.sh`: `--backup` is now passed as a JSON string.
-- New `scripts/check-cli-args.py`, run by CI after the build.
-- Contract and frontend code unchanged.
-## Testnet so far: rehearsal NOT passed
-Reported from the v2.3 GitHub run (not independently verified here):
-- Contract `CCR35U6JXWZHGC6G3VARL566KXWVRRJHGQCOVDPWT65X5DEXN7IZGQQF`
-- Deployment tx `da5fda2eac6044b6d2e886340909d41a3d01c15f051cd19736f546554b6ac4b4`
-- Deployed WASM matched the build. It failed at `create`: no agreement, no deposit.
-The next run deploys a new contract with a new ID.
-## Tested locally
-- `cargo test --locked`: 17 passed. `npm test`: 18 passed. `npm run build`: passed. `npm audit`: 0 vulnerabilities.
-- WASM build: non-standard workaround only (standard library unavailable here).
-- Argument check: failed with the reported error before the fix; passed after it.
-## Not verified
-Everything from `create` onward on Testnet, including `settle.mjs`; real Varial extension. Wallet-to-contract integration is not complete.
+# Status: v2.5 (29 Dec 2026, deadline day)
+## Done
+Website create (single and milestones), accept, deposit; on-chain reads of agreement and milestones; real dashboard. Contract unchanged.
+## Testnet
+Contract rehearsal reported passed by the project owner; contract `CDZGPHV5ZNZTEQNKM3R4S375TG3DAOU7JXB6Y5NNLJ7SUEBB6OKMNQQA` (not independently verified here).
+## Tests run
+- `npm test`: 25 passed (mocked wallet and RPC).
+- `npm run build` with type check: passed. `npm audit`: 0 vulnerabilities.
+- One-off headless Chromium run of the built site with a stand-in wallet and simulated RPC: create, accept and deposit completed, 3 sends, no page errors on accept and deposit; create page had no sideways overflow at 390 px.
+- Contract tests not rerun (no contract change; last run 17 passed).
+## NOT tested
+Real Varial extension; any website transaction or read against Testnet.
+## Limitations
+- Deposits cannot be released, refunded or disputed from the website yet (CLI only).
+- Description is lost if the link and browser storage are both lost. Anyone with the link can read it.
+- A pending (unknown) transaction hash is not kept after a page reload. Check the account history before creating again.
+- Accept is disabled once any deadline has passed, since funding would be impossible.
+- Mutual settlement UI, Supabase, notifications, uploads and profile: not built.
+## Next
+Real Testnet run with Varial, then submit, approve, refund and dispute screens.

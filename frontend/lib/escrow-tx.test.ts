@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Account, Keypair, Networks, StrKey } from "@stellar/stellar-sdk";
+import { Account, Keypair, Networks, StrKey, xdr } from "@stellar/stellar-sdk";
 import { encodeArgs, invoke, type Deps } from "./escrow-tx";
 
 const me = Keypair.random().publicKey();
@@ -31,6 +31,10 @@ describe("escrow transactions", () => {
     for (const [op, args] of cases) expect(encodeArgs(op, args)).toHaveLength(Object.keys(args).length);
   });
   it("confirms only after network success", async () => expect((await run(deps().all)).status).toBe("confirmed"));
+  it("returns the contract's return value, such as the new ID", async () => {
+    const d = deps({ server: { pollTransaction: async () => ({ status: "SUCCESS", returnValue: xdr.ScVal.scvU64(7n as never) }) } });
+    expect(await run(d.all)).toMatchObject({ status: "confirmed", value: 7n });
+  });
   it("refuses without a contract", async () => expect((await run(deps({ contractId: "" }).all)).status).toBe("failed"));
   it("sends nothing on the wrong network", async () => {
     const d = deps({ wallet: { getNetworkDetails: async () => ({ networkPassphrase: Networks.PUBLIC }) } });

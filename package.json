@@ -1,1 +1,1 @@
-{"name":"trustpay","private":true,"scripts":{"setup":"npm install --prefix frontend","dev":"npm run dev --prefix frontend","build":"npm run build --prefix frontend","test":"npm test --prefix frontend"}}
+{"name":"trustpay","private":true,"scripts":{"setup":"npm install --prefix frontend && node -e \"const f=require('fs');if(!f.existsSync('frontend/.env.local'))f.copyFileSync('frontend/.env.example','frontend/.env.local')\"","dev":"npm run dev --prefix frontend","build":"npm run build --prefix frontend","test":"npm test --prefix frontend"}}

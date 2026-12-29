@@ -58,9 +58,15 @@ These commands have not been run against a network. The local archive test relie
 ## Wallet layer
 - `frontend/lib/wallet.ts`: detect, connect, restore, disconnect, Testnet check (`@stellar/varial-sdk` 7.0.0).
 - `frontend/components/Wallet.tsx`: header control; watches account and network changes.
-- `frontend/lib/escrow-tx.ts`: `invoke(op, args, address)` simulates, checks wallet and network, asks Varial to sign, sends and waits. Results: confirmed, rejected, failed, unknown. No page calls it yet.
+- `frontend/lib/escrow-tx.ts`: `invoke(op, args, address)` simulates, checks wallet and network, asks Varial to sign, sends and waits. Results: confirmed, rejected, failed, unknown. Create and agreement pages call it.
 - `frontend/lib/escrow-spec.ts`: contract interface from the WASM. Regenerate if the contract interface changes.
 - `settle` is excluded: it needs a two-signer flow.
+
+## Website integration (v2.5)
+- `lib/agreement.ts`: validation, terms, argument building, read-only calls by simulation.
+- Terms: the SHA-256 of a JSON text (description, milestone names, amounts, deadlines, parties, token, contract) is stored on chain. The text travels in the link's `#terms=` fragment and browser storage; it is shown only if the hash matches. Accept and deposit require a match.
+- No indexer: incoming agreements are opened by link or ID. The dashboard lists only agreements opened in this browser.
+- Dates mean 23:59:59 UTC.
 
 ## Next
 Run the standard build and Testnet rehearsal, review the log, then wallet and frontend.

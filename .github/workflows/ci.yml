@@ -17,6 +17,7 @@ jobs:
           rustc --version
       - run: cargo test --locked && stellar contract build
         working-directory: contracts/escrow
+      - run: python3 scripts/check-cli-args.py
       - run: npm run setup && npm test && npm run build && npm audit --prefix frontend
       - uses: actions/upload-artifact@v4
         with: { name: escrow-wasm, path: contracts/escrow/target/wasm32v1-none/release/escrow.wasm }

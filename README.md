@@ -1,4 +1,4 @@
-# TrustPay v2.3
+# TrustPay v2.4
 Escrow on Stellar Testnet. **The contract is written and tested locally. It is not deployed. The website can connect to Varial but sends no escrow transactions.**
 
 ## Website
@@ -11,7 +11,11 @@ Versions: Rust 1.91.1 (not 1.91.0, which the Stellar CLI rejects) with target `w
     cargo test
     stellar contract build
 
-## Testnet rehearsal (not yet run)
+## Argument check (offline)
+After building the WASM: `python3 scripts/check-cli-args.py`. It runs the rehearsal commands through the real CLI and contract interface against a fake RPC. It checks parsing only, not contract behaviour or `settle.mjs`.
+
+## Testnet rehearsal (not yet passed)
+Note: `--backup` is optional in the contract, so the CLI wants JSON: `--backup '"G..."'`, or leave the flag out for no backup.
 Easiest, no installs:
 1. Create a GitHub repository and upload the contents of the `trustpay` folder, including the hidden `.github` folder (GitHub Desktop keeps it).
 2. Open the Actions tab, choose `ci`, press "Run workflow".

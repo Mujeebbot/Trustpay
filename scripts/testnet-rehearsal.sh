@@ -22,7 +22,9 @@ inv $C get_token | grep -q $TOKEN && echo "OK token address"
 
 FAR=$((R+86400)); SOON=$(($(date +%s)+300)); X=100000000 # 10 XLM
 H=$(printf rehearsal | sha256sum | cut -c1-64)
-ID=$(inv $C create --client $C --freelancer $F --resolver $A --backup $B --terms $H --total 400000000 \
+# --backup is Option<Address>: the CLI requires JSON there (a quoted address), unlike plain Address arguments.
+BACKUP_JSON="\"$(stellar keys address $B)\""
+ID=$(inv $C create --client $C --freelancer $F --resolver $A --backup "$BACKUP_JSON" --terms $H --total 400000000 \
   --inputs "[{\"amount\":\"$X\",\"deadline\":$FAR},{\"amount\":\"$X\",\"deadline\":$FAR},{\"amount\":\"$X\",\"deadline\":$FAR},{\"amount\":\"$X\",\"deadline\":$SOON}]" | tr -d '"')
 inv $F accept --id $ID
 inv $C fund --id $ID --amount 400000000

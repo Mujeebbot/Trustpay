@@ -1,14 +1,17 @@
-# Status: v2.3 (24 Dec 2026). Deadline: 29 Dec 2026
-## Changed in v2.3 (CI fix only)
-- Rust pin 1.91.0 -> 1.91.1 (`rust-toolchain.toml`, `Cargo.toml` rust-version, workflow). Stellar CLI 27.1.0 rejects 1.91.0; soroban-sdk 29.0.1 needs at least 1.91.0.
-- Workflow installs 1.91.1 with `wasm32v1-none`, checks the two pins match, and tests with `--locked`.
-- Contract source, tests, frontend code and rehearsal script unchanged.
+# Status: v2.4 (24 Dec 2026). Deadline: 29 Dec 2026
+## Changed
+- `scripts/testnet-rehearsal.sh`: `--backup` is now passed as a JSON string.
+- New `scripts/check-cli-args.py`, run by CI after the build.
+- Contract and frontend code unchanged.
+## Testnet so far: rehearsal NOT passed
+Reported from the v2.3 GitHub run (not independently verified here):
+- Contract `CCR35U6JXWZHGC6G3VARL566KXWVRRJHGQCOVDPWT65X5DEXN7IZGQQF`
+- Deployment tx `da5fda2eac6044b6d2e886340909d41a3d01c15f051cd19736f546554b6ac4b4`
+- Deployed WASM matched the build. It failed at `create`: no agreement, no deposit.
+The next run deploys a new contract with a new ID.
 ## Tested locally
-- `cargo test --locked` (packaged rustc 1.91.1): 17 passed, 0 failed.
-- `stellar contract build` on 1.91.1: completed, 15,433 bytes, 16 exports. Non-standard: core/alloc built from source (`RUSTC_BOOTSTRAP`), so this only shows the CLI accepts the version.
-- `npm test`: 18 passed. `npm run build`: compiled, type check passed. `npm audit`: 0 vulnerabilities.
+- `cargo test --locked`: 17 passed. `npm test`: 18 passed. `npm run build`: passed. `npm audit`: 0 vulnerabilities.
+- WASM build: non-standard workaround only (standard library unavailable here).
+- Argument check: failed with the reported error before the fix; passed after it.
 ## Not verified
-- Standard WASM build and the fixed workflow (needs a GitHub run).
-- Testnet deployment or rehearsal. Real Varial extension in a browser.
-## Not complete
-Wallet-to-contract integration. No contract is deployed.
+Everything from `create` onward on Testnet, including `settle.mjs`; real Varial extension. Wallet-to-contract integration is not complete.
